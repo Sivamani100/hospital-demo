@@ -1,35 +1,42 @@
 "use client";
 
 import React, { useState } from "react";
-import { Eye, EyeOff, Lock, User, AlertCircle, ShieldCheck } from "lucide-react";
+import { Eye, EyeOff, Lock, User, AlertCircle } from "lucide-react";
 import { useHospital } from "@/components/hospital-provider";
 import { BrandLogo } from "@/components/brand-logo";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
-export function LoginScreen() {
+export function LoginScreen({
+  initialError = null,
+}: {
+  initialError?: string | null;
+}) {
   const { login } = useHospital();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(initialError);
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
+  const attemptLogin = (userVal: string, passVal: string) => {
     setError(null);
-    const formData = new FormData(e.currentTarget);
-    const finalUsername = String(formData.get("username") ?? username);
-    const finalPassword = String(formData.get("password") ?? password);
-    if (!finalUsername.trim() || !finalPassword) {
+    if (!userVal.trim() || !passVal.trim()) {
       setError("Please enter both username and password.");
       return;
     }
-    const ok = login(finalUsername, finalPassword);
+    const ok = login(userVal, passVal);
     if (!ok) {
-      setError("Invalid username or password. Access is restricted to the authorized desk account.");
+      setError("Invalid username or password.");
     }
+  };
+
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const formData = new FormData(e.currentTarget);
+    const finalUsername = String(formData.get("username") ?? username);
+    const finalPassword = String(formData.get("password") ?? password);
+    attemptLogin(finalUsername, finalPassword);
   };
 
   return (
@@ -41,31 +48,30 @@ export function LoginScreen() {
       </div>
 
       <main className="flex-1 flex items-center justify-center p-4 sm:p-6">
-        <div className="w-full max-w-[440px]">
+        <div className="w-full max-w-[420px]">
           <Card className="border-border shadow-lg shadow-brand-teal/5 overflow-hidden bg-white py-0 gap-0">
             {/* Logo Header */}
-            <div className="px-8 pt-9 pb-6 bg-white flex flex-col items-center text-center border-b border-border/70">
+            <div className="px-8 pt-10 pb-6 bg-white flex flex-col items-center text-center border-b border-border/70">
               <BrandLogo variant="full" className="w-full max-w-[235px]" />
-              <div className="mt-5 inline-flex items-center gap-1.5 rounded-full bg-brand-teal-soft px-3 py-1 text-[11px] font-semibold tracking-wide text-brand-teal uppercase">
-                <ShieldCheck className="size-3.5" />
-                Hospital Desk Portal · OP · LAB · PHARMA
-              </div>
             </div>
 
-            {/* Sign In Form — single authorized account only, no signup */}
+            {/* Clean Sign In Form */}
             <CardContent className="px-8 py-7">
-              <div className="mb-5">
-                <h1 className="text-lg font-bold text-foreground tracking-tight">
-                  Sign in to continue
-                </h1>
-                <p className="text-sm text-muted-foreground mt-0.5">
-                  Use the authorized Swetha Hospitals account.
-                </p>
-              </div>
+              <h1 className="text-lg font-bold text-foreground tracking-tight mb-5">
+                Sign In
+              </h1>
 
-              <form onSubmit={handleSubmit} className="space-y-4">
+              <form
+                method="post"
+                action="/api/auth"
+                onSubmit={handleSubmit}
+                className="space-y-4"
+              >
                 <div className="space-y-1.5">
-                  <Label htmlFor="login-username" className="text-xs font-semibold text-foreground">
+                  <Label
+                    htmlFor="login-username"
+                    className="text-xs font-semibold text-foreground"
+                  >
                     Username
                   </Label>
                   <div className="relative">
@@ -87,7 +93,10 @@ export function LoginScreen() {
                 </div>
 
                 <div className="space-y-1.5">
-                  <Label htmlFor="login-password" className="text-xs font-semibold text-foreground">
+                  <Label
+                    htmlFor="login-password"
+                    className="text-xs font-semibold text-foreground"
+                  >
                     Password
                   </Label>
                   <div className="relative">
@@ -130,26 +139,15 @@ export function LoginScreen() {
                   </div>
                 )}
 
-                <Button
+                <button
                   type="submit"
-                  className="w-full h-10 bg-brand-teal hover:bg-brand-teal-dark text-white font-semibold text-sm shadow-sm mt-2"
+                  className="w-full h-10 rounded-lg bg-brand-teal hover:bg-brand-teal-dark active:translate-y-px text-white font-semibold text-sm shadow-sm mt-2 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-brand-teal/35"
                 >
                   Sign In
-                </Button>
+                </button>
               </form>
-
-              <div className="mt-6 pt-4 border-t border-border/70 flex items-center justify-between text-[11px] text-muted-foreground">
-                <span>Single authorized login only</span>
-                <span className="font-mono text-brand-teal font-medium">
-                  No new accounts
-                </span>
-              </div>
             </CardContent>
           </Card>
-
-          <p className="text-center text-xs text-muted-foreground mt-4">
-            Demo access: <code className="font-mono font-semibold text-foreground">swethahospitals</code> / <code className="font-mono font-semibold text-foreground">1234</code>
-          </p>
         </div>
       </main>
     </div>

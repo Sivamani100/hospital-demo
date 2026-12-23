@@ -314,9 +314,10 @@ export function HospitalProvider({
 
   const login = useCallback((username: string, password: string) => {
     const cleanUser = username.trim().toLowerCase();
+    const cleanPass = password.trim();
     const ok =
       cleanUser === DEMO_CREDENTIALS.username.toLowerCase() &&
-      password === DEMO_CREDENTIALS.password;
+      cleanPass === DEMO_CREDENTIALS.password;
     if (ok) {
       persistClientAuth(true);
       setActiveSection("op");
@@ -324,10 +325,13 @@ export function HospitalProvider({
       setLabFilter("all");
       setPharmaSubView("billing");
       setIsAuthenticated(true);
+      if (typeof window !== "undefined" && window.location.search.includes("error=")) {
+        window.history.replaceState({}, "", "/");
+      }
       fetch("/api/auth", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username: cleanUser, password }),
+        body: JSON.stringify({ username: cleanUser, password: cleanPass }),
       }).catch(() => {});
     }
     return ok;

@@ -12,7 +12,11 @@ import { BrandLogo } from "@/components/brand-logo";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 
-export function HospitalApp() {
+export function HospitalApp({
+  initialLoginError = null,
+}: {
+  initialLoginError?: string | null;
+}) {
   const {
     isAuthenticated,
     activeSection,
@@ -57,7 +61,7 @@ export function HospitalApp() {
   }, [activeSection, opSubView, labFilter, pharmaSubView]);
 
   if (!isAuthenticated) {
-    return <LoginScreen />;
+    return <LoginScreen initialError={initialLoginError} />;
   }
 
   return (
